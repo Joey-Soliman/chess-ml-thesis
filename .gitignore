@@ -1,0 +1,13 @@
+# virtual env
+venv/
+.venv/
+
+# python junk
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# data/artifacts (don’t commit big stuff)
+data/
+results/
+models/
