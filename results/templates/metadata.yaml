@@ -1,0 +1,47 @@
+run_id: YYYYMMDD_HHMM_method_experiment_seed
+status: development  # development | preliminary | candidate | final
+method: supervised   # supervised | rl | bridge_sl | bridge_rl
+experiment_name: replace_me
+started_at: YYYY-MM-DDTHH:MM:SS-07:00
+completed_at: null
+git_commit: replace_me
+random_seed: 42
+
+data:
+  source: replace_me
+  dataset_version: replace_me
+  split_manifest: replace_me
+  train_examples: null
+  validation_examples: null
+  test_examples: null
+  filters: []
+  vocabulary_path: data/processed/move_to_idx.json
+  vocabulary_size: null
+
+model:
+  architecture: replace_me
+  input_planes: 13
+  parameter_count: null
+  checkpoint_path: models/runs/<run_id>/best.pt
+
+training:
+  device: replace_me
+  optimizer: Adam
+  learning_rate: 0.001
+  batch_size: null
+  epochs: null
+  environment_interactions: null
+  selection_metric: replace_me
+  selection_mode: max
+
+evaluation:
+  legal_mask: false
+  evaluated_split: validation
+  evaluator_version: replace_me
+  deterministic: true
+
+outcome:
+  result: completed  # completed | failed | interrupted
+  runtime_seconds: null
+  best_step: null
+  notes: ""

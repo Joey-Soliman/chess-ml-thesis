@@ -1,0 +1,3 @@
+# Install the main project dependencies first, then this file.
+# pytest is used only for development checks; training does not depend on it.
+pytest>=8.0

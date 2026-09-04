@@ -7,7 +7,22 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# data/artifacts (don’t commit big stuff)
+# data/artifacts (don't commit big stuff)
 data/
-results/
 models/
+
+# Result artifacts are local, but keep their documentation and templates versioned.
+results/**
+!results/README.md
+!results/templates/
+!results/templates/**
+!results/runs/
+!results/runs/README.md
+!results/summaries/
+!results/summaries/README.md
+!results/archive/
+results/archive/**
+!results/archive/preliminary_2026-05-14/
+results/archive/preliminary_2026-05-14/**
+!results/archive/preliminary_2026-05-14/README.md
+!results/archive/preliminary_2026-05-14/manifest.csv

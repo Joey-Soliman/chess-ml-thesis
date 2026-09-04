@@ -1,0 +1,1 @@
+run_id,split,step,epoch,environment_interactions,loss,top1_accuracy,top3_accuracy,legal_rate,average_reward,episode_success_rate,epsilon,elapsed_seconds

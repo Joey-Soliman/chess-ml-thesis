@@ -1,0 +1,1 @@
+run_id,split,checkpoint,seed,num_examples,legal_mask,loss,top1_accuracy,top3_accuracy,legal_rate,average_reward,episode_success_rate,mean_episode_length,inference_seconds,notes

@@ -1,0 +1,20 @@
+category,file,status,associated_checkpoint,known_limitation
+supervised,supervised_100games.txt,preliminary,models/supervised_100games_feb2026.pt,move-level split and no test set
+supervised,supervised_500games.txt,preliminary,models/supervised_500games_feb2026.pt,move-level split and no test set
+supervised,supervised_1000games.txt,preliminary,models/supervised_1000games_feb2026.pt,move-level split and no test set
+supervised,supervised_2000games_v1.txt,preliminary,models/supervised_2000games_feb2026_v1.pt,move-level split and no test set
+supervised,supervised_2000games_v2.txt,preliminary,models/supervised_2000games_feb2026_v2.pt,move-level split and no test set
+supervised,supervised_2000games_v3.txt,preliminary,models/supervised_2000games_feb2026_v3.pt,move-level split and no test set
+supervised,supervised_2000games_v4.txt,preliminary,models/supervised_2000games_feb2026_v4.pt,move-level split and no test set
+supervised,supervised_2000games_v5.txt,preliminary,models/supervised_2000games_feb2026_v5.pt,move-level split and no test set
+supervised,supervised_2000games_v6.txt,preliminary,models/supervised_2000games_feb2026_v6.pt,move-level split and no test set
+supervised,supervised_2000games_v7.txt,preliminary,models/supervised_2000games_feb2026_v7.pt,move-level split and no test set
+rl,rl_dqn_onemove_v1.txt,preliminary,models/rl_dqn_onemove_v1.pt,incorrect puzzle target and one-step environment
+rl,rl_dqn_onemove_masked_v1.txt,preliminary,models/rl_dqn_onemove_masked_v1.pt,incorrect puzzle target and one-step environment
+rl,rl_dqn_onemove_masked_train25k_v1.txt,preliminary,models/rl_dqn_onemove_masked_train25k_v1.pt,incorrect puzzle target and one-step environment
+rl,rl_dqn_masked_25k_epsdecay99985_val_train_log.txt,preliminary,models/rl_dqn_masked_25k_epsdecay99985_val_latest.pt,incorrect puzzle target and sampled validation
+rl,rl_dqn_masked_25k_epsdecay99985_val_val_log.csv,preliminary,models/rl_dqn_masked_25k_epsdecay99985_val_best.pt,incorrect puzzle target and sampled validation
+rl,rl_dqn_masked_25k_epsdecay99985_shaped_train_log.txt,preliminary,models/rl_dqn_masked_25k_epsdecay99985_shaped_latest.pt,incorrect puzzle target and one-step shaped reward
+rl,rl_dqn_masked_25k_epsdecay99985_shaped_val_log.csv,preliminary,models/rl_dqn_masked_25k_epsdecay99985_shaped_best.pt,incorrect puzzle target and sampled validation
+rl,rl_evaluation_results.csv,preliminary,various,incorrect puzzle target and randomized exhaustive evaluator
+rl,rl_evaluation_results.zip,preliminary,various,archived copy of invalid preliminary evaluation
