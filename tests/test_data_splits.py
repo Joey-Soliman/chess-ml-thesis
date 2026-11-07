@@ -11,6 +11,7 @@ from split_games import (
     GameRecord,
     GameSplitConfig,
     assign_splits,
+    assign_splits_with_reference,
     assert_disjoint_splits,
     calculate_split_sizes,
     deterministic_sort_key,
@@ -115,6 +116,31 @@ def test_same_seed_reproduces_exact_membership():
         first_ids = [record.fingerprint for record in first[split_name]]
         second_ids = [record.fingerprint for record in second[split_name]]
         assert first_ids == second_ids
+
+
+def test_reference_assignment_is_preserved_while_exact_counts_are_filled():
+    records = [make_record(str(index)) for index in range(100)]
+    reference = {
+        "0": "train",
+        "1": "validation",
+        "2": "test",
+        "3": "train",
+    }
+
+    assigned = assign_splits_with_reference(records, GameSplitConfig(), reference)
+
+    assert {name: len(values) for name, values in assigned.items()} == {
+        "train": 80,
+        "validation": 10,
+        "test": 10,
+    }
+    membership = {
+        record.fingerprint: split_name
+        for split_name, split_records in assigned.items()
+        for record in split_records
+    }
+    assert all(membership[game_id] == split_name for game_id, split_name in reference.items())
+    assert_disjoint_splits(assigned)
 
 
 def test_disjointness_guard_detects_overlap():

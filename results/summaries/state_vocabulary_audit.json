@@ -1,0 +1,336 @@
+{
+  "audit_scope": {
+    "neural_observation": "12 piece planes plus side-to-move",
+    "omitted_rule_state": [
+      "castling rights",
+      "en-passant square"
+    ],
+    "vocabulary_size": 4208
+  },
+  "games_test": {
+    "counts": {
+      "legal_move_instances": 1155181,
+      "missing_legal_move_instances": 0,
+      "positions": 38395,
+      "positions_with_castling_rights": 12463,
+      "positions_with_ep_square": 2795,
+      "positions_with_legal_castling": 3130,
+      "positions_with_legal_en_passant": 48
+    },
+    "missing_legal_move_examples": [],
+    "missing_target_examples": [],
+    "observation_collisions": {
+      "distinct_hidden_variants_in_action_changing_analysis": 0,
+      "examples": [],
+      "observations_where_hidden_state_changes_legal_actions": 0,
+      "observations_with_multiple_hidden_states": 59,
+      "unique_encoded_observations": 35469
+    },
+    "rates": {
+      "legal_move_vocabulary_coverage": 1.0,
+      "positions_with_castling_rights": 0.32459955723401485,
+      "positions_with_ep_square": 0.07279593697095976,
+      "positions_with_legal_castling": 0.08152103138429483,
+      "positions_with_legal_en_passant": 0.001250162781612189,
+      "target_vocabulary_coverage": 1.0
+    },
+    "target_move_types": {
+      "castling": 877,
+      "en_passant": 29,
+      "ordinary": 37401,
+      "promotion_queen": 87,
+      "promotion_rook": 1
+    }
+  },
+  "games_train": {
+    "counts": {
+      "legal_move_instances": 9249418,
+      "missing_legal_move_instances": 0,
+      "positions": 308592,
+      "positions_with_castling_rights": 99529,
+      "positions_with_ep_square": 22423,
+      "positions_with_legal_castling": 24514,
+      "positions_with_legal_en_passant": 386
+    },
+    "missing_legal_move_examples": [],
+    "missing_target_examples": [],
+    "observation_collisions": {
+      "distinct_hidden_variants_in_action_changing_analysis": 14,
+      "examples": [
+        {
+          "board_fen": "rnbqkbnr/pp3ppp/3p4/2pPp3/2P5/8/PP2PPPP/RNBQKBNR",
+          "hidden_variants": [
+            {
+              "castling": "KQkq",
+              "en_passant": "-",
+              "legal_move_count": 29
+            },
+            {
+              "castling": "KQkq",
+              "en_passant": "e6",
+              "legal_move_count": 30
+            }
+          ],
+          "turn": "white"
+        },
+        {
+          "board_fen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/5P2/5N2/PPPP2PP/RNBQKB1R",
+          "hidden_variants": [
+            {
+              "castling": "KQkq",
+              "en_passant": "-",
+              "legal_move_count": 28
+            },
+            {
+              "castling": "KQkq",
+              "en_passant": "d6",
+              "legal_move_count": 29
+            }
+          ],
+          "turn": "white"
+        },
+        {
+          "board_fen": "rnbqkbnr/pppp2pp/8/4N3/3Pp3/8/PPP2PPP/RNBQKB1R",
+          "hidden_variants": [
+            {
+              "castling": "KQkq",
+              "en_passant": "-",
+              "legal_move_count": 28
+            },
+            {
+              "castling": "KQkq",
+              "en_passant": "d3",
+              "legal_move_count": 29
+            }
+          ],
+          "turn": "black"
+        },
+        {
+          "board_fen": "rnbqkb1r/pp1p1ppp/5n2/2pPp3/2P5/8/PP2PPPP/RNBQKBNR",
+          "hidden_variants": [
+            {
+              "castling": "KQkq",
+              "en_passant": "-",
+              "legal_move_count": 30
+            },
+            {
+              "castling": "KQkq",
+              "en_passant": "e6",
+              "legal_move_count": 31
+            }
+          ],
+          "turn": "white"
+        },
+        {
+          "board_fen": "rnbqkbnr/pp3ppp/3p4/2pPp3/4P3/8/PPP2PPP/RNBQKBNR",
+          "hidden_variants": [
+            {
+              "castling": "KQkq",
+              "en_passant": "-",
+              "legal_move_count": 37
+            },
+            {
+              "castling": "KQkq",
+              "en_passant": "e6",
+              "legal_move_count": 38
+            }
+          ],
+          "turn": "white"
+        },
+        {
+          "board_fen": "8/8/2nk1pp1/1pN4p/pP2PP1P/P3K3/8/8",
+          "hidden_variants": [
+            {
+              "castling": "-",
+              "en_passant": "-",
+              "legal_move_count": 12
+            },
+            {
+              "castling": "-",
+              "en_passant": "b3",
+              "legal_move_count": 13
+            }
+          ],
+          "turn": "black"
+        },
+        {
+          "board_fen": "rnbqkbnr/pp3ppp/2p1p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR",
+          "hidden_variants": [
+            {
+              "castling": "KQkq",
+              "en_passant": "-",
+              "legal_move_count": 36
+            },
+            {
+              "castling": "KQkq",
+              "en_passant": "d6",
+              "legal_move_count": 37
+            }
+          ],
+          "turn": "white"
+        }
+      ],
+      "observations_where_hidden_state_changes_legal_actions": 7,
+      "observations_with_multiple_hidden_states": 462,
+      "unique_encoded_observations": 275354
+    },
+    "rates": {
+      "legal_move_vocabulary_coverage": 1.0,
+      "positions_with_castling_rights": 0.3225261834396225,
+      "positions_with_ep_square": 0.07266228547726448,
+      "positions_with_legal_castling": 0.07943822263700938,
+      "positions_with_legal_en_passant": 0.0012508425364234977,
+      "target_vocabulary_coverage": 1.0
+    },
+    "target_move_types": {
+      "castling": 6968,
+      "en_passant": 192,
+      "ordinary": 300792,
+      "promotion_bishop": 1,
+      "promotion_knight": 9,
+      "promotion_queen": 627,
+      "promotion_rook": 3
+    }
+  },
+  "games_validation": {
+    "counts": {
+      "legal_move_instances": 1185125,
+      "missing_legal_move_instances": 0,
+      "positions": 39787,
+      "positions_with_castling_rights": 12336,
+      "positions_with_ep_square": 2844,
+      "positions_with_legal_castling": 3003,
+      "positions_with_legal_en_passant": 67
+    },
+    "missing_legal_move_examples": [],
+    "missing_target_examples": [],
+    "observation_collisions": {
+      "distinct_hidden_variants_in_action_changing_analysis": 0,
+      "examples": [],
+      "observations_where_hidden_state_changes_legal_actions": 0,
+      "observations_with_multiple_hidden_states": 49,
+      "unique_encoded_observations": 36829
+    },
+    "rates": {
+      "legal_move_vocabulary_coverage": 1.0,
+      "positions_with_castling_rights": 0.3100510216905019,
+      "positions_with_ep_square": 0.0714806343780632,
+      "positions_with_legal_castling": 0.0754769145700857,
+      "positions_with_legal_en_passant": 0.0016839671249403072,
+      "target_vocabulary_coverage": 1.0
+    },
+    "target_move_types": {
+      "castling": 866,
+      "en_passant": 39,
+      "ordinary": 38798,
+      "promotion_queen": 83,
+      "promotion_rook": 1
+    }
+  },
+  "puzzles_test": {
+    "counts": {
+      "legal_move_instances": 160456,
+      "missing_legal_move_instances": 0,
+      "positions": 5800,
+      "positions_with_castling_rights": 421,
+      "positions_with_ep_square": 34,
+      "positions_with_legal_castling": 163,
+      "positions_with_legal_en_passant": 7
+    },
+    "missing_legal_move_examples": [],
+    "missing_target_examples": [],
+    "observation_collisions": {
+      "distinct_hidden_variants_in_action_changing_analysis": 0,
+      "examples": [],
+      "observations_where_hidden_state_changes_legal_actions": 0,
+      "observations_with_multiple_hidden_states": 0,
+      "unique_encoded_observations": 5800
+    },
+    "rates": {
+      "legal_move_vocabulary_coverage": 1.0,
+      "positions_with_castling_rights": 0.07258620689655172,
+      "positions_with_ep_square": 0.0058620689655172415,
+      "positions_with_legal_castling": 0.02810344827586207,
+      "positions_with_legal_en_passant": 0.001206896551724138,
+      "target_vocabulary_coverage": 1.0
+    },
+    "target_move_types": {
+      "castling": 1,
+      "en_passant": 3,
+      "ordinary": 5742,
+      "promotion_knight": 1,
+      "promotion_queen": 53
+    }
+  },
+  "puzzles_train": {
+    "counts": {
+      "legal_move_instances": 1279326,
+      "missing_legal_move_instances": 0,
+      "positions": 46154,
+      "positions_with_castling_rights": 3918,
+      "positions_with_ep_square": 185,
+      "positions_with_legal_castling": 1588,
+      "positions_with_legal_en_passant": 52
+    },
+    "missing_legal_move_examples": [],
+    "missing_target_examples": [],
+    "observation_collisions": {
+      "distinct_hidden_variants_in_action_changing_analysis": 0,
+      "examples": [],
+      "observations_where_hidden_state_changes_legal_actions": 0,
+      "observations_with_multiple_hidden_states": 0,
+      "unique_encoded_observations": 46146
+    },
+    "rates": {
+      "legal_move_vocabulary_coverage": 1.0,
+      "positions_with_castling_rights": 0.08488971703427656,
+      "positions_with_ep_square": 0.004008319972266759,
+      "positions_with_legal_castling": 0.034406551978160074,
+      "positions_with_legal_en_passant": 0.0011266629111236295,
+      "target_vocabulary_coverage": 1.0
+    },
+    "target_move_types": {
+      "castling": 10,
+      "en_passant": 31,
+      "ordinary": 45639,
+      "promotion_knight": 10,
+      "promotion_queen": 463,
+      "promotion_rook": 1
+    }
+  },
+  "puzzles_validation": {
+    "counts": {
+      "legal_move_instances": 160892,
+      "missing_legal_move_instances": 0,
+      "positions": 5806,
+      "positions_with_castling_rights": 495,
+      "positions_with_ep_square": 21,
+      "positions_with_legal_castling": 207,
+      "positions_with_legal_en_passant": 6
+    },
+    "missing_legal_move_examples": [],
+    "missing_target_examples": [],
+    "observation_collisions": {
+      "distinct_hidden_variants_in_action_changing_analysis": 0,
+      "examples": [],
+      "observations_where_hidden_state_changes_legal_actions": 0,
+      "observations_with_multiple_hidden_states": 0,
+      "unique_encoded_observations": 5806
+    },
+    "rates": {
+      "legal_move_vocabulary_coverage": 1.0,
+      "positions_with_castling_rights": 0.08525663107130554,
+      "positions_with_ep_square": 0.0036169479848432657,
+      "positions_with_legal_castling": 0.03565277299345505,
+      "positions_with_legal_en_passant": 0.0010334137099552187,
+      "target_vocabulary_coverage": 1.0
+    },
+    "target_move_types": {
+      "castling": 1,
+      "en_passant": 3,
+      "ordinary": 5748,
+      "promotion_queen": 53,
+      "promotion_rook": 1
+    }
+  }
+}

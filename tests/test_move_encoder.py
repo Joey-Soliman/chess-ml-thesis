@@ -11,6 +11,8 @@ from pathlib import Path
 
 import chess
 
+from move_encoder import build_complete_move_vocab
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MOVE_TO_IDX_PATH = PROJECT_ROOT / "data" / "processed" / "move_to_idx.json"
@@ -69,3 +71,40 @@ def test_promotion_moves_keep_their_promotion_piece():
     for move_uci in promotion_moves:
         assert move_uci[-1] in {"q", "r", "b", "n"}
         assert idx_to_move[str(move_to_idx[move_uci])] == move_uci
+
+
+def test_complete_vocabulary_has_stable_expected_size():
+    """The shared action space is independent of which games were sampled."""
+
+    move_to_idx, idx_to_move = build_complete_move_vocab()
+
+    assert len(move_to_idx) == len(idx_to_move) == 4208
+    assert sorted(move_to_idx.values()) == list(range(4208))
+
+
+def test_complete_vocabulary_contains_ordinary_castling_and_promotion_moves():
+    move_to_idx, _ = build_complete_move_vocab()
+
+    expected_moves = {
+        "e2e4",  # ordinary pawn move
+        "g1f3",  # knight move
+        "e1g1",  # kingside castling representation
+        "e5d6",  # possible en-passant representation
+        "a7a8q",  # straight promotion
+        "b7a8n",  # capture underpromotion
+        "h2g1r",  # Black capture promotion
+    }
+
+    assert expected_moves.issubset(move_to_idx)
+
+
+def test_every_legal_move_in_representative_positions_is_encodable():
+    move_to_idx, _ = build_complete_move_vocab()
+    boards = [
+        chess.Board(),
+        chess.Board("r3k2r/8/8/3pP3/8/8/8/R3K2R w KQkq d6 0 1"),
+        chess.Board("8/P6k/8/8/8/8/7p/K7 w - - 0 1"),
+    ]
+
+    for board in boards:
+        assert {move.uci() for move in board.legal_moves}.issubset(move_to_idx)

@@ -1,0 +1,308 @@
+{
+  "DQN": {
+    "overall_by_seed": {
+      "42": {
+        "puzzles": 2500,
+        "solve_rate": 0.094,
+        "first_move_accuracy": 0.2028,
+        "decision_accuracy": 0.22004132231404958
+      },
+      "7": {
+        "puzzles": 2500,
+        "solve_rate": 0.0964,
+        "first_move_accuracy": 0.2072,
+        "decision_accuracy": 0.22636986301369863
+      },
+      "123": {
+        "puzzles": 2500,
+        "solve_rate": 0.0904,
+        "first_move_accuracy": 0.2024,
+        "decision_accuracy": 0.21828807150223445
+      }
+    },
+    "by_rating": {
+      "1200-1599": {
+        "puzzles": 599,
+        "solve_rate": {
+          "mean": 0.045631608235948806,
+          "sample_sd": 0.004201354721909155
+        },
+        "first_move_accuracy": {
+          "mean": 0.1580411797440178,
+          "sample_sd": 0.018464841427976688
+        },
+        "decision_accuracy": {
+          "mean": 0.17441931576064815,
+          "sample_sd": 0.019163007509459474
+        }
+      },
+      "1600-1999": {
+        "puzzles": 519,
+        "solve_rate": {
+          "mean": 0.017341040462427744,
+          "sample_sd": 0.0033372847930036166
+        },
+        "first_move_accuracy": {
+          "mean": 0.12074502247912652,
+          "sample_sd": 0.004010917147333589
+        },
+        "decision_accuracy": {
+          "mean": 0.12868937133310115,
+          "sample_sd": 0.005575084733305976
+        }
+      },
+      "2000+": {
+        "puzzles": 485,
+        "solve_rate": {
+          "mean": 0.007560137457044674,
+          "sample_sd": 0.006299073120214213
+        },
+        "first_move_accuracy": {
+          "mean": 0.140893470790378,
+          "sample_sd": 0.018708807682221582
+        },
+        "decision_accuracy": {
+          "mean": 0.14641597934243739,
+          "sample_sd": 0.016975866345249925
+        }
+      },
+      "<1200": {
+        "puzzles": 897,
+        "solve_rate": {
+          "mean": 0.21627647714604237,
+          "sample_sd": 0.0029495555307297605
+        },
+        "first_move_accuracy": {
+          "mean": 0.31735414344109997,
+          "sample_sd": 0.004505520495348267
+        },
+        "decision_accuracy": {
+          "mean": 0.3423760523854069,
+          "sample_sd": 0.0024749778400978257
+        }
+      }
+    },
+    "by_solution_length": {
+      "3 plies": {
+        "puzzles": 1632,
+        "solve_rate": {
+          "mean": 0.13500816993464052,
+          "sample_sd": 0.0018719671956518888
+        },
+        "first_move_accuracy": {
+          "mean": 0.22589869281045752,
+          "sample_sd": 0.006198525696688523
+        },
+        "decision_accuracy": {
+          "mean": 0.24034650812888095,
+          "sample_sd": 0.0033834599630103383
+        }
+      },
+      "5 plies": {
+        "puzzles": 654,
+        "solve_rate": {
+          "mean": 0.017329255861365953,
+          "sample_sd": 0.00636595106870377
+        },
+        "first_move_accuracy": {
+          "mean": 0.1559633027522936,
+          "sample_sd": 0.0040454913013220125
+        },
+        "decision_accuracy": {
+          "mean": 0.17886596379165381,
+          "sample_sd": 0.0067267455151600476
+        }
+      },
+      "7+ plies": {
+        "puzzles": 214,
+        "solve_rate": {
+          "mean": 0.010903426791277258,
+          "sample_sd": 0.007137968372205357
+        },
+        "first_move_accuracy": {
+          "mean": 0.1853582554517134,
+          "sample_sd": 0.0318077536708133
+        },
+        "decision_accuracy": {
+          "mean": 0.21587027166938377,
+          "sample_sd": 0.017160090944245417
+        }
+      }
+    }
+  },
+  "Double DQN": {
+    "overall_by_seed": {
+      "42": {
+        "puzzles": 2500,
+        "solve_rate": 0.094,
+        "first_move_accuracy": 0.1992,
+        "decision_accuracy": 0.2181567138419054
+      },
+      "7": {
+        "puzzles": 2500,
+        "solve_rate": 0.0972,
+        "first_move_accuracy": 0.2092,
+        "decision_accuracy": 0.2241320041251289
+      },
+      "123": {
+        "puzzles": 2500,
+        "solve_rate": 0.0988,
+        "first_move_accuracy": 0.2064,
+        "decision_accuracy": 0.2278958190541467
+      }
+    },
+    "by_rating": {
+      "1200-1599": {
+        "puzzles": 599,
+        "solve_rate": {
+          "mean": 0.047857540345019475,
+          "sample_sd": 0.005366527969389514
+        },
+        "first_move_accuracy": {
+          "mean": 0.15414579855314414,
+          "sample_sd": 0.0151481998762562
+        },
+        "decision_accuracy": {
+          "mean": 0.17090751449512953,
+          "sample_sd": 0.014616990737265308
+        }
+      },
+      "1600-1999": {
+        "puzzles": 519,
+        "solve_rate": {
+          "mean": 0.017341040462427744,
+          "sample_sd": 0.0038535645472061652
+        },
+        "first_move_accuracy": {
+          "mean": 0.11753371868978806,
+          "sample_sd": 0.003853564547206166
+        },
+        "decision_accuracy": {
+          "mean": 0.12569437615102402,
+          "sample_sd": 0.006548614145752685
+        }
+      },
+      "2000+": {
+        "puzzles": 485,
+        "solve_rate": {
+          "mean": 0.010996563573883162,
+          "sample_sd": 0.0047616517046567075
+        },
+        "first_move_accuracy": {
+          "mean": 0.12439862542955327,
+          "sample_sd": 0.006299073120214218
+        },
+        "decision_accuracy": {
+          "mean": 0.14190295586296434,
+          "sample_sd": 0.006688592223039119
+        }
+      },
+      "<1200": {
+        "puzzles": 897,
+        "solve_rate": {
+          "mean": 0.22147900408769974,
+          "sample_sd": 0.0035836680642857503
+        },
+        "first_move_accuracy": {
+          "mean": 0.3329617242660721,
+          "sample_sd": 0.0068117067186262885
+        },
+        "decision_accuracy": {
+          "mean": 0.3519700239016821,
+          "sample_sd": 0.0062178426271217386
+        }
+      }
+    },
+    "by_solution_length": {
+      "3 plies": {
+        "puzzles": 1632,
+        "solve_rate": {
+          "mean": 0.13909313725490197,
+          "sample_sd": 0.00584521569495677
+        },
+        "first_move_accuracy": {
+          "mean": 0.2318218954248366,
+          "sample_sd": 0.009962212743674188
+        },
+        "decision_accuracy": {
+          "mean": 0.24594444693627154,
+          "sample_sd": 0.00888983894933114
+        }
+      },
+      "5 plies": {
+        "puzzles": 654,
+        "solve_rate": {
+          "mean": 0.019877675840978593,
+          "sample_sd": 0.0045871559633027525
+        },
+        "first_move_accuracy": {
+          "mean": 0.15137614678899083,
+          "sample_sd": 0.005513075344746153
+        },
+        "decision_accuracy": {
+          "mean": 0.18025563796825933,
+          "sample_sd": 0.010018362498396887
+        }
+      },
+      "7+ plies": {
+        "puzzles": 214,
+        "solve_rate": {
+          "mean": 0.00778816199376947,
+          "sample_sd": 0.005395796908314259
+        },
+        "first_move_accuracy": {
+          "mean": 0.16355140186915887,
+          "sample_sd": 0.004672897196261683
+        },
+        "decision_accuracy": {
+          "mean": 0.19141900909146015,
+          "sample_sd": 0.01454006840098862
+        }
+      }
+    }
+  },
+  "paired_seed_comparison": {
+    "solve_rate": {
+      "per_seed_double_dqn_minus_dqn": {
+        "42": 0.0,
+        "7": 0.0007999999999999952,
+        "123": 0.008400000000000005
+      },
+      "mean_difference": 0.0030666666666666668,
+      "sample_sd": 0.004636090306856994,
+      "descriptive_95pct_t_interval": [
+        -0.00845002009954456,
+        0.014583353432877894
+      ],
+      "note": "Only three paired seeds; interval is descriptive and low-power."
+    },
+    "first_move_accuracy": {
+      "per_seed_double_dqn_minus_dqn": {
+        "42": -0.00360000000000002,
+        "7": 0.0020000000000000018,
+        "123": 0.0040000000000000036
+      },
+      "mean_difference": 0.0007999999999999952,
+      "sample_sd": 0.0039395431207184545,
+      "descriptive_95pct_t_interval": [
+        -0.008986367633130802,
+        0.010586367633130792
+      ],
+      "note": "Only three paired seeds; interval is descriptive and low-power."
+    },
+    "decision_accuracy": {
+      "per_seed_double_dqn_minus_dqn": {
+        "42": -0.001884608472144167,
+        "7": -0.002237858888569727,
+        "123": 0.009607747551912238
+      },
+      "mean_difference": 0.001828426730399448,
+      "sample_sd": 0.0067394043354878945,
+      "descriptive_95pct_t_interval": [
+        -0.014913181733927248,
+        0.018570035194726144
+      ],
+      "note": "Only three paired seeds; interval is descriptive and low-power."
+    }
+  }
+}

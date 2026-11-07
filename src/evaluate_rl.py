@@ -1,149 +1,213 @@
-# src/evaluate_rl.py
+"""Deterministically evaluate a trained DQN/Double-DQN checkpoint."""
 
+from __future__ import annotations
+
+import argparse
 import csv
 import json
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import torch
 
 from model import ChessCNN
-from rl_environment import OneMovePuzzleEnv
+from rl_environment import MultiStepPuzzleEnv
 
 
-MODEL_PATH = "models/rl_dqn_masked_25k_epsdecay99985_shaped_best.pt"
-
-VAL_PUZZLES = "data/puzzles/val_puzzles.csv"
-
-LOG_PATH = "results/logs/rl_evaluation_results.csv"
-
-
-def load_num_moves():
-    with open("data/processed/move_to_idx.json", "r") as f:
-        move_to_idx = json.load(f)
-    return len(move_to_idx)
+def load_num_moves() -> int:
+    with Path("data/processed/move_to_idx.json").open(
+        "r", encoding="utf-8"
+    ) as move_file:
+        return len(json.load(move_file))
 
 
-def select_best_legal_action(model, state, legal_action_indices, device):
+def load_checkpoint(
+    checkpoint_path: Path, device: torch.device
+) -> tuple[ChessCNN, dict[str, Any]]:
+    """Load a new self-describing checkpoint or a legacy raw state dictionary."""
+
+    saved = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    metadata: dict[str, Any]
+
+    if isinstance(saved, dict) and "model_state_dict" in saved:
+        state_dict = saved["model_state_dict"]
+        metadata = {
+            key: value for key, value in saved.items() if key != "model_state_dict"
+        }
+    else:
+        state_dict = saved
+        metadata = {"algorithm": "legacy_unknown", "config": {}}
+
+    model = ChessCNN(num_moves=load_num_moves()).to(device)
+    model.load_state_dict(state_dict)
     model.eval()
+    return model, metadata
+
+
+def select_best_legal_action(
+    model: ChessCNN,
+    state: torch.Tensor,
+    legal_action_indices: list[int],
+    device: torch.device,
+) -> int:
+    if not legal_action_indices:
+        raise ValueError("No vocabulary-covered legal moves are available")
 
     with torch.no_grad():
-        state = state.unsqueeze(0).to(device)
-        q_values = model(state).squeeze(0)
-
-        legal_indices_tensor = torch.tensor(
+        q_values = model(state.unsqueeze(0).to(device)).squeeze(0)
+        legal_tensor = torch.tensor(
             legal_action_indices,
             dtype=torch.long,
             device=device,
         )
-
-        legal_q_values = q_values[legal_indices_tensor]
-        best_legal_position = torch.argmax(legal_q_values).item()
-
-        action_idx = legal_indices_tensor[best_legal_position].item()
-
-    return action_idx
+        best_position = torch.argmax(q_values[legal_tensor]).item()
+        return legal_tensor[best_position].item()
 
 
-def save_eval_results(results):
-    Path("results/logs").mkdir(parents=True, exist_ok=True)
+def evaluate(
+    checkpoint_path: Path,
+    puzzle_csv: Path,
+    output_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Evaluate every usable puzzle once in stable CSV order."""
 
-    file_exists = Path(LOG_PATH).exists()
-
-    with open(LOG_PATH, "a", newline="", encoding="utf-8") as f:
-        fieldnames = [
-            "timestamp",
-            "model_path",
-            "episodes",
-            "avg_reward",
-            "correct_rate",
-            "legal_rate",
-            "illegal_rate",
-        ]
-
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-
-        if not file_exists:
-            writer.writeheader()
-
-        writer.writerow(results)
-
-
-def evaluate():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print("Using device:", device)
+    model, checkpoint_metadata = load_checkpoint(checkpoint_path, device)
 
-    num_moves = load_num_moves()
-
-    model = ChessCNN(num_moves=num_moves).to(device)
-    model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
-    model.eval()
-
-    env = OneMovePuzzleEnv(
-        puzzle_csv=VAL_PUZZLES,
-        use_reward_shaping=True,
+    config = checkpoint_metadata.get("config") or {}
+    environment = MultiStepPuzzleEnv(
+        puzzle_csv=puzzle_csv,
+        seed=int(config.get("seed", 42)),
+        use_reward_shaping=bool(config.get("reward_shaping", False)),
     )
-    
+
+    if output_dir is None:
+        output_dir = checkpoint_path.parent / "evaluation"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    per_puzzle_path = output_dir / "per_puzzle_metrics.csv"
+    aggregate_path = output_dir / "aggregate_metrics.json"
+
     total_reward = 0.0
-    correct_count = 0
-    legal_count = 0
-    illegal_count = 0
+    total_decisions = 0
+    correct_decisions = 0
+    legal_decisions = 0
+    first_move_correct = 0
+    solved_puzzles = 0
 
-    total_positions = len(env.puzzles)
+    with per_puzzle_path.open("w", newline="", encoding="utf-8") as output_file:
+        fieldnames = [
+            "puzzle_id",
+            "rating",
+            "solution_plies",
+            "decisions",
+            "correct_decisions",
+            "first_move_correct",
+            "solved",
+            "total_reward",
+        ]
+        writer = csv.DictWriter(output_file, fieldnames=fieldnames)
+        writer.writeheader()
 
-    print(f"Evaluating all {total_positions} validation puzzles...")
+        for puzzle_index, puzzle in enumerate(environment.puzzles):
+            state, _, legal_actions = environment.reset(puzzle_index=puzzle_index)
+            puzzle_reward = 0.0
+            puzzle_decisions = 0
+            puzzle_correct = 0
+            puzzle_first_correct = False
+            solved = False
 
-    for puzzle in env.puzzles:
-        env.current = puzzle
+            while True:
+                action = select_best_legal_action(
+                    model,
+                    state,
+                    legal_actions,
+                    device,
+                )
+                next_observation, reward, done, info = environment.step(action)
 
-        state, fen, legal_action_indices = env.reset()
+                puzzle_decisions += 1
+                puzzle_correct += int(info["correct"])
+                legal_decisions += int(info["legal"])
+                if puzzle_decisions == 1:
+                    puzzle_first_correct = bool(info["correct"])
+                puzzle_reward += reward
 
-        action = select_best_legal_action(
-            model=model,
-            state=state,
-            legal_action_indices=legal_action_indices,
-            device=device,
-        )
+                if done:
+                    solved = bool(info["solved"])
+                    break
 
-        _, reward, done, info = env.step(action)
+                if next_observation is None:
+                    raise RuntimeError("Nonterminal environment step returned no state")
+                state, _, legal_actions = next_observation
 
-        total_reward += reward
+            total_reward += puzzle_reward
+            total_decisions += puzzle_decisions
+            correct_decisions += puzzle_correct
+            first_move_correct += int(puzzle_first_correct)
+            solved_puzzles += int(solved)
 
-        if info["correct"]:
-            correct_count += 1
+            writer.writerow(
+                {
+                    "puzzle_id": puzzle.get("puzzle_id", ""),
+                    "rating": puzzle.get("rating", ""),
+                    "solution_plies": len(puzzle["solution_moves"]),
+                    "decisions": puzzle_decisions,
+                    "correct_decisions": puzzle_correct,
+                    "first_move_correct": int(puzzle_first_correct),
+                    "solved": int(solved),
+                    "total_reward": puzzle_reward,
+                }
+            )
 
-        if info["legal"]:
-            legal_count += 1
-        else:
-            illegal_count += 1
-
-    avg_reward = total_reward / total_positions
-    correct_rate = correct_count / total_positions
-    legal_rate = legal_count / total_positions
-    illegal_rate = illegal_count / total_positions
-
-    results = {
+    puzzle_count = len(environment.puzzles)
+    results: dict[str, Any] = {
         "timestamp": datetime.now().isoformat(timespec="seconds"),
-        "model_path": MODEL_PATH,
-        "episodes": total_positions,
-        "avg_reward": round(avg_reward, 4),
-        "correct_rate": round(correct_rate, 4),
-        "legal_rate": round(legal_rate, 4),
-        "illegal_rate": round(illegal_rate, 4),
+        "checkpoint_path": str(checkpoint_path),
+        "puzzle_csv": str(puzzle_csv),
+        "algorithm": checkpoint_metadata.get("algorithm", "unknown"),
+        "device": str(device),
+        "puzzles": puzzle_count,
+        "rejected_puzzles": environment.rejected_count,
+        "total_decisions": total_decisions,
+        "avg_puzzle_reward": total_reward / puzzle_count,
+        "puzzle_solve_rate": solved_puzzles / puzzle_count,
+        "first_move_accuracy": first_move_correct / puzzle_count,
+        "decision_accuracy": correct_decisions / total_decisions,
+        "legal_move_rate": legal_decisions / total_decisions,
+        "avg_decisions": total_decisions / puzzle_count,
     }
+    aggregate_path.write_text(
+        json.dumps(results, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
-    save_eval_results(results)
+    print(f"Algorithm: {results['algorithm']}")
+    print(f"Evaluated puzzles: {puzzle_count}")
+    print(f"Puzzle solve rate: {results['puzzle_solve_rate']:.4f}")
+    print(f"First-move accuracy: {results['first_move_accuracy']:.4f}")
+    print(f"Decision accuracy: {results['decision_accuracy']:.4f}")
+    print(f"Saved evaluation artifacts to {output_dir}")
+    return results
 
-    print("\nEvaluation Results")
-    print("------------------")
-    print(f"Positions:      {total_positions}")
-    print(f"Avg Reward:     {avg_reward:.4f}")
-    print(f"Correct Rate:   {correct_rate:.4f}")
-    print(f"Legal Rate:     {legal_rate:.4f}")
-    print(f"Illegal Rate:   {illegal_rate:.4f}")
 
-    print(f"\nSaved results to {LOG_PATH}")
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument(
+        "--puzzles",
+        type=Path,
+        default=Path("data/puzzles/test_puzzles.csv"),
+    )
+    parser.add_argument("--output-dir", type=Path)
+    return parser.parse_args()
 
 
 if __name__ == "__main__":
-    evaluate()
+    arguments = parse_args()
+    evaluate(
+        checkpoint_path=arguments.checkpoint,
+        puzzle_csv=arguments.puzzles,
+        output_dir=arguments.output_dir,
+    )

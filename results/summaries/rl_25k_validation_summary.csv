@@ -1,0 +1,7 @@
+algorithm,seed,selected_episode,puzzle_solve_rate,first_move_accuracy,decision_accuracy,status
+dqn,42,24000,0.069,0.171,0.1861888111888112,pilot
+dqn,7,23500,0.072,0.168,0.19022687609075042,pilot
+dqn,123,25000,0.066,0.168,0.1849912739965096,pilot
+double_dqn,42,23500,0.057,0.152,0.15728328869651485,pilot
+double_dqn,7,23000,0.061,0.166,0.17559262510974538,pilot
+double_dqn,123,25000,0.070,0.180,0.1891891891891892,pilot

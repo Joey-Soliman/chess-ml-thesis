@@ -1,0 +1,72 @@
+{
+  "fit_split": "data\\splits\\supervised_exclude_bullet_coordinated_seed42\\train.pgn",
+  "unique_moves_observed_in_training": 1841,
+  "top_training_moves": [
+    [
+      "g1f3",
+      3493
+    ],
+    [
+      "g8f6",
+      3357
+    ],
+    [
+      "d2d4",
+      3297
+    ],
+    [
+      "e1g1",
+      3121
+    ],
+    [
+      "e8g8",
+      3101
+    ],
+    [
+      "e2e4",
+      2881
+    ],
+    [
+      "b1c3",
+      2817
+    ],
+    [
+      "e7e6",
+      2490
+    ],
+    [
+      "b8c6",
+      2443
+    ],
+    [
+      "d7d5",
+      2348
+    ]
+  ],
+  "validation": {
+    "positions": 39787,
+    "frequency_baseline": {
+      "masked_top1_accuracy": 0.10312413602432956,
+      "masked_top3_accuracy": 0.23329228139844674,
+      "masked_top5_accuracy": 0.3295548797345867
+    },
+    "random_legal_expected": {
+      "masked_top1_accuracy": 0.058177735548060626,
+      "masked_top3_accuracy": 0.15484084481745156,
+      "masked_top5_accuracy": 0.23263891441726564
+    }
+  },
+  "test": {
+    "positions": 38395,
+    "frequency_baseline": {
+      "masked_top1_accuracy": 0.10595129574163302,
+      "masked_top3_accuracy": 0.233025133480922,
+      "masked_top5_accuracy": 0.3274384685505925
+    },
+    "random_legal_expected": {
+      "masked_top1_accuracy": 0.05762344885912385,
+      "masked_top3_accuracy": 0.15370118392598028,
+      "masked_top5_accuracy": 0.23133684754255968
+    }
+  }
+}

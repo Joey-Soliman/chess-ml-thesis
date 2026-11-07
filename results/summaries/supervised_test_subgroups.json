@@ -1,0 +1,514 @@
+{
+  "test_pgn": "data\\splits\\supervised_exclude_bullet_coordinated_seed42\\test.pgn",
+  "positions": 38395,
+  "seeds": [
+    42,
+    7,
+    123
+  ],
+  "phase_definition": "opening=first 20 plies; thereafter endgame when total non-pawn, non-king material <=13 points; all other positions=middlegame",
+  "summary_across_seeds": {
+    "phase": {
+      "opening (plies 1-20)": {
+        "positions": 10000,
+        "masked_top1_accuracy": {
+          "mean": 0.42956666666666665,
+          "sample_sd": 0.00994300424083854
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.7197666666666667,
+          "sample_sd": 0.004377594468807447
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.8319,
+          "sample_sd": 0.001802775637732027
+        }
+      },
+      "middlegame": {
+        "positions": 23660,
+        "masked_top1_accuracy": {
+          "mean": 0.21324316708932095,
+          "sample_sd": 0.001459432799501849
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.4074668920822767,
+          "sample_sd": 0.001993357501197505
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.516356720202874,
+          "sample_sd": 0.0010257532628496363
+        }
+      },
+      "endgame (non-pawn material <=13)": {
+        "positions": 4735,
+        "masked_top1_accuracy": {
+          "mean": 0.22527279127067934,
+          "sample_sd": 0.004481744186525027
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.48004223864836326,
+          "sample_sd": 0.006675176612155912
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.6273847236888419,
+          "sample_sd": 0.0012730124125326123
+        }
+      }
+    },
+    "rating_group": {
+      "2200-2399": {
+        "positions": 9089,
+        "masked_top1_accuracy": {
+          "mean": 0.27425092602779916,
+          "sample_sd": 0.001129189446462083
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.5044192613782228,
+          "sample_sd": 0.0028781786273860167
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.6205669857336708,
+          "sample_sd": 0.0015178935773333803
+        }
+      },
+      "2000-2199": {
+        "positions": 25565,
+        "masked_top1_accuracy": {
+          "mean": 0.2707868831084165,
+          "sample_sd": 0.0027880483894459473
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.49734663276615165,
+          "sample_sd": 0.0009439305194726261
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.6120086055153531,
+          "sample_sd": 0.00040838280887582905
+        }
+      },
+      "2400+": {
+        "positions": 3741,
+        "masked_top1_accuracy": {
+          "mean": 0.2652588434464938,
+          "sample_sd": 0.003745495777774873
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.4843624699278268,
+          "sample_sd": 0.004818967221951332
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.5935133208589504,
+          "sample_sd": 0.008923184088671104
+        }
+      }
+    },
+    "speed": {
+      "blitz": {
+        "positions": 34632,
+        "masked_top1_accuracy": {
+          "mean": 0.2705205205205205,
+          "sample_sd": 0.0021348653220801517
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.49696812196812196,
+          "sample_sd": 0.0010118627551360176
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.611014861014861,
+          "sample_sd": 0.0008668922960805317
+        }
+      },
+      "rapid": {
+        "positions": 3636,
+        "masked_top1_accuracy": {
+          "mean": 0.27484415108177485,
+          "sample_sd": 0.0055302644414578885
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.5053171983865054,
+          "sample_sd": 0.0012997292701464854
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.6237623762376238,
+          "sample_sd": 0.0011001100110010764
+        }
+      },
+      "classical": {
+        "positions": 127,
+        "masked_top1_accuracy": {
+          "mean": 0.3123359580052493,
+          "sample_sd": 0.0355059035655346
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.49606299212598426,
+          "sample_sd": 0.015748031496062992
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.6141732283464567,
+          "sample_sd": 0.03432203892551709
+        }
+      }
+    },
+    "move_type": {
+      "quiet": {
+        "positions": 27227,
+        "masked_top1_accuracy": {
+          "mean": 0.23515872724378986,
+          "sample_sd": 0.0017329869926409384
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.471933497386173,
+          "sample_sd": 0.000981636428809691
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.5978746587333652,
+          "sample_sd": 0.0017453970237121686
+        }
+      },
+      "capture": {
+        "positions": 8549,
+        "masked_top1_accuracy": {
+          "mean": 0.3786407766990291,
+          "sample_sd": 0.0019327069413800746
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.5947674191913285,
+          "sample_sd": 0.0035812258753710334
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.682418996373845,
+          "sample_sd": 0.005174639457385605
+        }
+      },
+      "castling": {
+        "positions": 877,
+        "masked_top1_accuracy": {
+          "mean": 0.7031546940326872,
+          "sample_sd": 0.03899146667649457
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.8996579247434435,
+          "sample_sd": 0.004970238248050934
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.9372862029646523,
+          "sample_sd": 0.0086087051713464
+        }
+      },
+      "non-capture check": {
+        "positions": 1654,
+        "masked_top1_accuracy": {
+          "mean": 0.07900040306328093,
+          "sample_sd": 0.010194792317566901
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.21080209592906085,
+          "sample_sd": 0.006659698364312087
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.31559854897218864,
+          "sample_sd": 0.010541472656688438
+        }
+      },
+      "promotion": {
+        "positions": 88,
+        "masked_top1_accuracy": {
+          "mean": 0.23484848484848483,
+          "sample_sd": 0.03280399256759236
+        },
+        "masked_top3_accuracy": {
+          "mean": 0.45075757575757575,
+          "sample_sd": 0.04592558959462935
+        },
+        "masked_top5_accuracy": {
+          "mean": 0.571969696969697,
+          "sample_sd": 0.05370245029832511
+        }
+      }
+    }
+  },
+  "per_seed": {
+    "42": {
+      "phase": {
+        "opening (plies 1-20)": {
+          "positions": 10000,
+          "masked_top1_accuracy": 0.4285,
+          "masked_top3_accuracy": 0.7244,
+          "masked_top5_accuracy": 0.8334
+        },
+        "middlegame": {
+          "positions": 23660,
+          "masked_top1_accuracy": 0.21225697379543534,
+          "masked_top3_accuracy": 0.4052409129332206,
+          "masked_top5_accuracy": 0.5169061707523246
+        },
+        "endgame (non-pawn material <=13)": {
+          "positions": 4735,
+          "masked_top1_accuracy": 0.22027455121436115,
+          "masked_top3_accuracy": 0.4730728616684266,
+          "masked_top5_accuracy": 0.6261879619852164
+        }
+      },
+      "rating_group": {
+        "2200-2399": {
+          "positions": 9089,
+          "masked_top1_accuracy": 0.2739575310815271,
+          "masked_top3_accuracy": 0.5013752888106502,
+          "masked_top5_accuracy": 0.6199801958411266
+        },
+        "2000-2199": {
+          "positions": 25565,
+          "masked_top1_accuracy": 0.26860942695090945,
+          "masked_top3_accuracy": 0.4963035399960884,
+          "masked_top5_accuracy": 0.6122041854097399
+        },
+        "2400+": {
+          "positions": 3741,
+          "masked_top1_accuracy": 0.2654370489174018,
+          "masked_top3_accuracy": 0.4883720930232558,
+          "masked_top5_accuracy": 0.5995723068698209
+        }
+      },
+      "speed": {
+        "blitz": {
+          "positions": 34632,
+          "masked_top1_accuracy": 0.2696350196350196,
+          "masked_top3_accuracy": 0.49592862092862094,
+          "masked_top5_accuracy": 0.6115153615153616
+        },
+        "rapid": {
+          "positions": 3636,
+          "masked_top1_accuracy": 0.2687018701870187,
+          "masked_top3_accuracy": 0.5038503850385039,
+          "masked_top5_accuracy": 0.6237623762376238
+        },
+        "classical": {
+          "positions": 127,
+          "masked_top1_accuracy": 0.2755905511811024,
+          "masked_top3_accuracy": 0.5118110236220472,
+          "masked_top5_accuracy": 0.6535433070866141
+        }
+      },
+      "move_type": {
+        "quiet": {
+          "positions": 27227,
+          "masked_top1_accuracy": 0.23428949204833438,
+          "masked_top3_accuracy": 0.4712601461784258,
+          "masked_top5_accuracy": 0.5995886436258127
+        },
+        "capture": {
+          "positions": 8549,
+          "masked_top1_accuracy": 0.3777049947362265,
+          "masked_top3_accuracy": 0.5928178734354895,
+          "masked_top5_accuracy": 0.6797286232307872
+        },
+        "castling": {
+          "positions": 877,
+          "masked_top1_accuracy": 0.6841505131128849,
+          "masked_top3_accuracy": 0.8939566704675028,
+          "masked_top5_accuracy": 0.928164196123147
+        },
+        "non-capture check": {
+          "positions": 1654,
+          "masked_top1_accuracy": 0.0743651753325272,
+          "masked_top3_accuracy": 0.2140266021765417,
+          "masked_top5_accuracy": 0.32285368802902054
+        },
+        "promotion": {
+          "positions": 88,
+          "masked_top1_accuracy": 0.2159090909090909,
+          "masked_top3_accuracy": 0.3977272727272727,
+          "masked_top5_accuracy": 0.5113636363636364
+        }
+      }
+    },
+    "7": {
+      "phase": {
+        "opening (plies 1-20)": {
+          "positions": 10000,
+          "masked_top1_accuracy": 0.4202,
+          "masked_top3_accuracy": 0.7157,
+          "masked_top5_accuracy": 0.8299
+        },
+        "middlegame": {
+          "positions": 23660,
+          "masked_top1_accuracy": 0.21491969568892647,
+          "masked_top3_accuracy": 0.408072696534235,
+          "masked_top5_accuracy": 0.5151732882502114
+        },
+        "endgame (non-pawn material <=13)": {
+          "positions": 4735,
+          "masked_top1_accuracy": 0.226610348468849,
+          "masked_top3_accuracy": 0.4863780359028511,
+          "masked_top5_accuracy": 0.6287222808870117
+        }
+      },
+      "rating_group": {
+        "2200-2399": {
+          "positions": 9089,
+          "masked_top1_accuracy": 0.273297392452415,
+          "masked_top3_accuracy": 0.5047860050610629,
+          "masked_top5_accuracy": 0.6194300803168665
+        },
+        "2000-2199": {
+          "positions": 25565,
+          "masked_top1_accuracy": 0.26982202229610797,
+          "masked_top3_accuracy": 0.49814199100332485,
+          "masked_top5_accuracy": 0.6122824173674947
+        },
+        "2400+": {
+          "positions": 3741,
+          "masked_top1_accuracy": 0.26142742582197276,
+          "masked_top3_accuracy": 0.47901630580058807,
+          "masked_top5_accuracy": 0.5832665062817428
+        }
+      },
+      "speed": {
+        "blitz": {
+          "positions": 34632,
+          "masked_top1_accuracy": 0.26897089397089397,
+          "masked_top3_accuracy": 0.497025872025872,
+          "masked_top5_accuracy": 0.61001386001386
+        },
+        "rapid": {
+          "positions": 3636,
+          "masked_top1_accuracy": 0.2764026402640264,
+          "masked_top3_accuracy": 0.5057755775577558,
+          "masked_top5_accuracy": 0.6226622662266227
+        },
+        "classical": {
+          "positions": 127,
+          "masked_top1_accuracy": 0.31496062992125984,
+          "masked_top3_accuracy": 0.49606299212598426,
+          "masked_top5_accuracy": 0.5905511811023622
+        }
+      },
+      "move_type": {
+        "quiet": {
+          "positions": 27227,
+          "masked_top1_accuracy": 0.23403239431446726,
+          "masked_top3_accuracy": 0.47305983031549564,
+          "masked_top5_accuracy": 0.597935872479524
+        },
+        "capture": {
+          "positions": 8549,
+          "masked_top1_accuracy": 0.38086325886068545,
+          "masked_top3_accuracy": 0.5925839279447889,
+          "masked_top5_accuracy": 0.6791437595040356
+        },
+        "castling": {
+          "positions": 877,
+          "masked_top1_accuracy": 0.677309007981756,
+          "masked_top3_accuracy": 0.9019384264538198,
+          "masked_top5_accuracy": 0.9384264538198404
+        },
+        "non-capture check": {
+          "positions": 1654,
+          "masked_top1_accuracy": 0.07194679564691657,
+          "masked_top3_accuracy": 0.20314389359129384,
+          "masked_top5_accuracy": 0.30350665054413545
+        },
+        "promotion": {
+          "positions": 88,
+          "masked_top1_accuracy": 0.2159090909090909,
+          "masked_top3_accuracy": 0.4772727272727273,
+          "masked_top5_accuracy": 0.6136363636363636
+        }
+      }
+    },
+    "123": {
+      "phase": {
+        "opening (plies 1-20)": {
+          "positions": 10000,
+          "masked_top1_accuracy": 0.44,
+          "masked_top3_accuracy": 0.7192,
+          "masked_top5_accuracy": 0.8324
+        },
+        "middlegame": {
+          "positions": 23660,
+          "masked_top1_accuracy": 0.21255283178360102,
+          "masked_top3_accuracy": 0.40908706677937445,
+          "masked_top5_accuracy": 0.5169907016060862
+        },
+        "endgame (non-pawn material <=13)": {
+          "positions": 4735,
+          "masked_top1_accuracy": 0.2289334741288279,
+          "masked_top3_accuracy": 0.480675818373812,
+          "masked_top5_accuracy": 0.6272439281942978
+        }
+      },
+      "rating_group": {
+        "2200-2399": {
+          "positions": 9089,
+          "masked_top1_accuracy": 0.2754978545494554,
+          "masked_top3_accuracy": 0.5070964902629552,
+          "masked_top5_accuracy": 0.622290681043019
+        },
+        "2000-2199": {
+          "positions": 25565,
+          "masked_top1_accuracy": 0.27392920007823196,
+          "masked_top3_accuracy": 0.49759436729904166,
+          "masked_top5_accuracy": 0.6115392137688246
+        },
+        "2400+": {
+          "positions": 3741,
+          "masked_top1_accuracy": 0.26891205560010695,
+          "masked_top3_accuracy": 0.48569901095963647,
+          "masked_top5_accuracy": 0.5977011494252874
+        }
+      },
+      "speed": {
+        "blitz": {
+          "positions": 34632,
+          "masked_top1_accuracy": 0.272955647955648,
+          "masked_top3_accuracy": 0.497949872949873,
+          "masked_top5_accuracy": 0.6115153615153616
+        },
+        "rapid": {
+          "positions": 3636,
+          "masked_top1_accuracy": 0.2794279427942794,
+          "masked_top3_accuracy": 0.5063256325632564,
+          "masked_top5_accuracy": 0.6248624862486248
+        },
+        "classical": {
+          "positions": 127,
+          "masked_top1_accuracy": 0.3464566929133858,
+          "masked_top3_accuracy": 0.48031496062992124,
+          "masked_top5_accuracy": 0.5984251968503937
+        }
+      },
+      "move_type": {
+        "quiet": {
+          "positions": 27227,
+          "masked_top1_accuracy": 0.23715429536856797,
+          "masked_top3_accuracy": 0.47148051566459764,
+          "masked_top5_accuracy": 0.5960994600947589
+        },
+        "capture": {
+          "positions": 8549,
+          "masked_top1_accuracy": 0.37735407650017544,
+          "masked_top3_accuracy": 0.5989004561937069,
+          "masked_top5_accuracy": 0.688384606386712
+        },
+        "castling": {
+          "positions": 877,
+          "masked_top1_accuracy": 0.7480045610034207,
+          "masked_top3_accuracy": 0.9030786773090079,
+          "masked_top5_accuracy": 0.9452679589509693
+        },
+        "non-capture check": {
+          "positions": 1654,
+          "masked_top1_accuracy": 0.09068923821039904,
+          "masked_top3_accuracy": 0.21523579201934703,
+          "masked_top5_accuracy": 0.32043530834340994
+        },
+        "promotion": {
+          "positions": 88,
+          "masked_top1_accuracy": 0.2727272727272727,
+          "masked_top3_accuracy": 0.4772727272727273,
+          "masked_top5_accuracy": 0.5909090909090909
+        }
+      }
+    }
+  }
+}

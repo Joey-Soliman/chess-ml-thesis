@@ -1,0 +1,7 @@
+algorithm,seed,selected_episode,test_puzzles,puzzle_solve_rate,first_move_accuracy,decision_accuracy,legal_move_rate,status
+dqn,42,93500,2500,0.094,0.2028,0.22004132231405,1.0,final
+dqn,7,96000,2500,0.0964,0.2072,0.226369863013699,1.0,final
+dqn,123,76500,2500,0.0904,0.2024,0.218288071502234,1.0,final
+double_dqn,42,93000,2500,0.094,0.1992,0.218156713841905,1.0,final
+double_dqn,7,92000,2500,0.0972,0.2092,0.224132004125129,1.0,final
+double_dqn,123,97500,2500,0.0988,0.2064,0.227895819054147,1.0,final

@@ -148,6 +148,66 @@ def assign_splits(records: list[GameRecord], config: GameSplitConfig) -> dict[st
     }
 
 
+def assign_splits_with_reference(
+    records: list[GameRecord],
+    config: GameSplitConfig,
+    reference_assignments: dict[str, str],
+) -> dict[str, list[GameRecord]]:
+    """Create exact-size splits while preserving known game assignments.
+
+    Dataset-policy ablations can contain many of the same games. Splitting each
+    sampled corpus independently can accidentally put a shared game in one
+    policy's training set and another policy's validation or test set. This
+    function fixes shared games to their reference split, then deterministically
+    fills the remaining capacity with games unique to the new corpus.
+    """
+
+    valid_names = ("train", "validation", "test")
+    invalid_names = set(reference_assignments.values()) - set(valid_names)
+    if invalid_names:
+        raise ValueError(f"Unknown reference split names: {sorted(invalid_names)}")
+
+    target_sizes = calculate_split_sizes(len(records), config)
+    assigned: dict[str, list[GameRecord]] = {name: [] for name in valid_names}
+    unassigned: list[GameRecord] = []
+
+    for record in records:
+        split_name = reference_assignments.get(record.fingerprint)
+        if split_name is None:
+            unassigned.append(record)
+        else:
+            assigned[split_name].append(record)
+
+    for split_name in valid_names:
+        if len(assigned[split_name]) > target_sizes[split_name]:
+            raise ValueError(
+                f"Reference assignments exceed the {split_name} capacity: "
+                f"{len(assigned[split_name])} > {target_sizes[split_name]}"
+            )
+
+    ordered_unassigned = sorted(unassigned, key=lambda record: record.sort_key)
+    cursor = 0
+    for split_name in valid_names:
+        remaining = target_sizes[split_name] - len(assigned[split_name])
+        assigned[split_name].extend(ordered_unassigned[cursor : cursor + remaining])
+        cursor += remaining
+
+    if cursor != len(ordered_unassigned):
+        raise AssertionError("Not every unassigned game was allocated")
+
+    return assigned
+
+
+def load_reference_manifest(path: str | Path) -> dict[str, str]:
+    """Load the permanent game-to-split mapping from an existing manifest."""
+
+    assignments: dict[str, str] = {}
+    with Path(path).open("r", encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            assignments[row["game_id"]] = row["split"]
+    return assignments
+
+
 def write_split_pgn(path: Path, records: list[GameRecord]) -> None:
     """Write complete games without changing headers, comments, or moves."""
 
@@ -223,6 +283,7 @@ def split_games(
     output_dir: str,
     config: GameSplitConfig = GameSplitConfig(),
     max_games: Optional[int] = None,
+    reference_manifest: str | None = None,
 ) -> dict[str, int]:
     """Create split PGNs, manifest, and summary from an eligible corpus."""
 
@@ -235,7 +296,14 @@ def split_games(
     if len(records) < 3:
         raise ValueError("At least three unique games are required for train/validation/test splitting.")
 
-    split_records = assign_splits(records, config)
+    if reference_manifest is None:
+        split_records = assign_splits(records, config)
+    else:
+        split_records = assign_splits_with_reference(
+            records,
+            config,
+            load_reference_manifest(reference_manifest),
+        )
     assert_disjoint_splits(split_records)
 
     for split_name in ("train", "validation", "test"):
@@ -250,6 +318,7 @@ def split_games(
         "counts": counts,
         "total_unique_games": len(records),
         "duplicates_skipped": duplicates_skipped,
+        "reference_manifest": reference_manifest,
     }
     with (destination / "split_summary.json").open("w", encoding="utf-8") as stream:
         json.dump(summary, stream, indent=2)

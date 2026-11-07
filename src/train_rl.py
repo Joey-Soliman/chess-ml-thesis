@@ -1,239 +1,372 @@
-# src/train_rl.py
+"""Train standard DQN or Double DQN on multi-step Lichess puzzles."""
 
+from __future__ import annotations
+
+import argparse
 import csv
 import json
+import random
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import torch
 
-from rl_environment import OneMovePuzzleEnv
 from rl_agent import DQNAgent
+from rl_environment import MultiStepPuzzleEnv
 
 
-EXPERIMENT_NAME = "rl_dqn_masked_25k_epsdecay99985_shaped"
-
-TRAIN_PUZZLES = "data/puzzles/train_puzzles.csv"
-VAL_PUZZLES = "data/puzzles/val_puzzles.csv"
-
-NUM_EPISODES = 25000
-BATCH_SIZE = 64
-VALIDATE_EVERY = 500
-NUM_VAL_EPISODES = 1000
-
-EPSILON_DECAY = 0.99985
-
-TRAIN_LOG_PATH = f"results/logs/{EXPERIMENT_NAME}_train_log.txt"
-VAL_LOG_PATH = f"results/logs/{EXPERIMENT_NAME}_val_log.csv"
-
-LATEST_MODEL_PATH = f"models/{EXPERIMENT_NAME}_latest.pt"
-BEST_MODEL_PATH = f"models/{EXPERIMENT_NAME}_best.pt"
-
-
-def load_num_moves():
-    with open("data/processed/move_to_idx.json", "r") as f:
-        move_to_idx = json.load(f)
-    return len(move_to_idx)
+@dataclass(frozen=True)
+class TrainingConfig:
+    algorithm: str = "dqn"
+    train_puzzles: str = "data/puzzles/train_puzzles.csv"
+    val_puzzles: str = "data/puzzles/val_puzzles.csv"
+    episodes: int = 25_000
+    batch_size: int = 64
+    validate_every: int = 500
+    validation_puzzles: int = 1_000
+    target_update_every: int = 500
+    learning_rate: float = 0.001
+    gamma: float = 0.99
+    epsilon_start: float = 1.0
+    epsilon_end: float = 0.05
+    epsilon_decay: float = 0.99985
+    replay_capacity: int = 50_000
+    seed: int = 42
+    reward_shaping: bool = False
+    run_name: str | None = None
 
 
-def select_best_legal_action(model, state, legal_action_indices, device):
-    model.eval()
+def set_global_seed(seed: int) -> None:
+    """Seed Python, NumPy, and PyTorch for reproducible experiment runs."""
 
-    with torch.no_grad():
-        state = state.unsqueeze(0).to(device)
-        q_values = model(state).squeeze(0)
-
-        legal_indices_tensor = torch.tensor(
-            legal_action_indices,
-            dtype=torch.long,
-            device=device,
-        )
-
-        legal_q_values = q_values[legal_indices_tensor]
-        best_legal_position = torch.argmax(legal_q_values).item()
-
-        return legal_indices_tensor[best_legal_position].item()
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
 
 
-def run_validation(agent, val_env, device):
-    total_reward = 0.0
-    correct_count = 0
-    legal_count = 0
-    illegal_count = 0
-
-    for _ in range(NUM_VAL_EPISODES):
-        state, fen, legal_action_indices = val_env.reset()
-
-        action = select_best_legal_action(
-            model=agent.policy_net,
-            state=state,
-            legal_action_indices=legal_action_indices,
-            device=device,
-        )
-
-        _, reward, done, info = val_env.step(action)
-
-        total_reward += reward
-
-        if info["correct"]:
-            correct_count += 1
-
-        if info["legal"]:
-            legal_count += 1
-        else:
-            illegal_count += 1
-
-    avg_reward = total_reward / NUM_VAL_EPISODES
-    correct_rate = correct_count / NUM_VAL_EPISODES
-    legal_rate = legal_count / NUM_VAL_EPISODES
-    illegal_rate = illegal_count / NUM_VAL_EPISODES
-
-    return avg_reward, correct_rate, legal_rate, illegal_rate
+def load_num_moves() -> int:
+    with Path("data/processed/move_to_idx.json").open(
+        "r", encoding="utf-8"
+    ) as move_file:
+        return len(json.load(move_file))
 
 
-def append_validation_log(row):
-    Path("results/logs").mkdir(parents=True, exist_ok=True)
-
-    file_exists = Path(VAL_LOG_PATH).exists()
-
-    with open(VAL_LOG_PATH, "a", newline="", encoding="utf-8") as f:
-        fieldnames = [
-            "timestamp",
-            "episode",
-            "avg_reward",
-            "correct_rate",
-            "legal_rate",
-            "illegal_rate",
-            "epsilon",
-            "best_so_far",
-        ]
-
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-
+def append_csv(path: Path, fieldnames: list[str], row: dict[str, object]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    file_exists = path.exists()
+    with path.open("a", newline="", encoding="utf-8") as output_file:
+        writer = csv.DictWriter(output_file, fieldnames=fieldnames)
         if not file_exists:
             writer.writeheader()
-
         writer.writerow(row)
 
 
-def train():
-    Path("models").mkdir(exist_ok=True)
-    Path("results/logs").mkdir(parents=True, exist_ok=True)
+def run_validation(
+    agent: DQNAgent,
+    environment: MultiStepPuzzleEnv,
+    puzzle_count: int,
+) -> dict[str, float | int]:
+    """Evaluate a fixed prefix of the deterministically ordered validation set."""
 
+    evaluated = min(puzzle_count, len(environment.puzzles))
+    total_reward = 0.0
+    total_decisions = 0
+    correct_decisions = 0
+    legal_decisions = 0
+    first_move_correct = 0
+    solved_puzzles = 0
+
+    for puzzle_index in range(evaluated):
+        state, _, legal_actions = environment.reset(puzzle_index=puzzle_index)
+        puzzle_reward = 0.0
+        first_decision = True
+
+        while True:
+            action = agent.select_action(state, legal_actions, explore=False)
+            next_observation, reward, done, info = environment.step(action)
+
+            total_decisions += 1
+            legal_decisions += int(info["legal"])
+            correct_decisions += int(info["correct"])
+            if first_decision:
+                first_move_correct += int(info["correct"])
+                first_decision = False
+            puzzle_reward += reward
+
+            if done:
+                solved_puzzles += int(info["solved"])
+                break
+
+            if next_observation is None:
+                raise RuntimeError("Nonterminal environment step returned no state")
+            state, _, legal_actions = next_observation
+
+        total_reward += puzzle_reward
+
+    return {
+        "puzzles": evaluated,
+        "avg_puzzle_reward": total_reward / evaluated,
+        "puzzle_solve_rate": solved_puzzles / evaluated,
+        "first_move_accuracy": first_move_correct / evaluated,
+        "decision_accuracy": correct_decisions / total_decisions,
+        "legal_move_rate": legal_decisions / total_decisions,
+        "avg_decisions": total_decisions / evaluated,
+    }
+
+
+def save_checkpoint(
+    path: Path,
+    agent: DQNAgent,
+    config: TrainingConfig,
+    episode: int,
+    validation_metrics: dict[str, float | int] | None,
+) -> None:
+    """Save weights together with the information needed to interpret them."""
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(
+        {
+            "model_state_dict": agent.policy_net.state_dict(),
+            "target_state_dict": agent.target_net.state_dict(),
+            "optimizer_state_dict": agent.optimizer.state_dict(),
+            "episode": episode,
+            "epsilon": agent.epsilon,
+            "algorithm": config.algorithm,
+            "config": asdict(config),
+            "validation_metrics": validation_metrics,
+        },
+        path,
+    )
+
+
+def train(config: TrainingConfig) -> Path:
+    if config.algorithm not in {"dqn", "double_dqn"}:
+        raise ValueError("algorithm must be 'dqn' or 'double_dqn'")
+
+    set_global_seed(config.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print("Using device:", device)
 
-    train_env = OneMovePuzzleEnv(
-        puzzle_csv=TRAIN_PUZZLES,
-        use_reward_shaping=True,
+    shaping_label = "shaped" if config.reward_shaping else "unshaped"
+    default_run_name = (
+        f"{config.algorithm}_multistep_{shaping_label}_seed{config.seed}"
     )
+    run_name = config.run_name or default_run_name
+    run_dir = Path("results/runs") / run_name
+    run_dir.mkdir(parents=True, exist_ok=True)
 
-    val_env = OneMovePuzzleEnv(
-        puzzle_csv=VAL_PUZZLES,
-        use_reward_shaping=True,
+    config_path = run_dir / "config.json"
+    config_path.write_text(json.dumps(asdict(config), indent=2) + "\n", encoding="utf-8")
+
+    train_env = MultiStepPuzzleEnv(
+        puzzle_csv=config.train_puzzles,
+        seed=config.seed,
+        use_reward_shaping=config.reward_shaping,
     )
-
-    num_moves = load_num_moves()
+    val_env = MultiStepPuzzleEnv(
+        puzzle_csv=config.val_puzzles,
+        seed=config.seed + 1,
+        use_reward_shaping=config.reward_shaping,
+    )
 
     agent = DQNAgent(
-        num_moves=num_moves,
+        num_moves=load_num_moves(),
         device=device,
-        epsilon_decay=EPSILON_DECAY,
+        lr=config.learning_rate,
+        gamma=config.gamma,
+        epsilon_start=config.epsilon_start,
+        epsilon_end=config.epsilon_end,
+        epsilon_decay=config.epsilon_decay,
+        replay_capacity=config.replay_capacity,
+        double_dqn=config.algorithm == "double_dqn",
+        seed=config.seed,
     )
 
-    total_reward = 0.0
-    correct_count = 0
-    legal_count = 0
-    illegal_count = 0
+    print(f"Run: {run_name}")
+    print(f"Algorithm: {config.algorithm}")
+    print(f"Device: {device}")
+    print(
+        f"Usable puzzles: {len(train_env.puzzles)} train, "
+        f"{len(val_env.puzzles)} validation"
+    )
 
-    best_val_correct = -1.0
+    training_log_path = run_dir / "training_metrics.csv"
+    validation_log_path = run_dir / "validation_metrics.csv"
+    latest_path = run_dir / "latest.pt"
+    best_path = run_dir / "best.pt"
 
-    with open(TRAIN_LOG_PATH, "w", encoding="utf-8") as train_log:
-        for episode in range(1, NUM_EPISODES + 1):
-            state, fen, legal_action_indices = train_env.reset()
+    training_fields = [
+        "timestamp",
+        "episode",
+        "environment_steps",
+        "avg_puzzle_reward",
+        "puzzle_solve_rate",
+        "first_move_accuracy",
+        "decision_accuracy",
+        "epsilon",
+        "loss",
+    ]
+    validation_fields = [
+        "timestamp",
+        "episode",
+        "puzzles",
+        "avg_puzzle_reward",
+        "puzzle_solve_rate",
+        "first_move_accuracy",
+        "decision_accuracy",
+        "legal_move_rate",
+        "avg_decisions",
+        "epsilon",
+        "best_so_far",
+    ]
 
-            action = agent.select_action(state, legal_action_indices)
+    global_step = 0
+    best_solve_rate = -1.0
+    window_reward = 0.0
+    window_solved = 0
+    window_first_correct = 0
+    window_decisions = 0
+    window_correct_decisions = 0
+    window_losses: list[float] = []
 
-            _, reward, done, info = train_env.step(action)
+    for episode in range(1, config.episodes + 1):
+        state, _, legal_actions = train_env.reset()
+        episode_reward = 0.0
+        first_decision = True
 
-            agent.replay_buffer.push(state, action, reward)
-            loss = agent.optimize(batch_size=BATCH_SIZE)
+        while True:
+            action = agent.select_action(state, legal_actions, explore=True)
+            next_observation, reward, done, info = train_env.step(action)
 
-            total_reward += reward
+            next_state = None
+            next_legal_actions: list[int] = []
+            if next_observation is not None:
+                next_state, _, next_legal_actions = next_observation
 
-            if info["correct"]:
-                correct_count += 1
+            agent.replay_buffer.push(
+                state,
+                action,
+                reward,
+                next_state,
+                done,
+                next_legal_actions,
+            )
+            loss = agent.optimize(batch_size=config.batch_size)
+            if loss is not None:
+                window_losses.append(loss)
 
-            if info["legal"]:
-                legal_count += 1
-            else:
-                illegal_count += 1
+            global_step += 1
+            if global_step % config.target_update_every == 0:
+                agent.update_target_network()
 
-            if episode % 100 == 0:
-                avg_reward = total_reward / 100
-                correct_rate = correct_count / 100
-                legal_rate = legal_count / 100
-                illegal_rate = illegal_count / 100
-                loss_value = loss if loss is not None else 0.0
+            episode_reward += reward
+            window_decisions += 1
+            window_correct_decisions += int(info["correct"])
+            if first_decision:
+                window_first_correct += int(info["correct"])
+                first_decision = False
 
-                message = (
-                    f"Episode {episode} | "
-                    f"Train Avg Reward: {avg_reward:.4f} | "
-                    f"Train Correct: {correct_rate:.4f} | "
-                    f"Train Legal: {legal_rate:.4f} | "
-                    f"Train Illegal: {illegal_rate:.4f} | "
-                    f"Epsilon: {agent.epsilon:.4f} | "
-                    f"Loss: {loss_value:.4f}"
-                )
+            if done:
+                window_solved += int(info["solved"])
+                break
 
-                print(message)
-                train_log.write(message + "\n")
+            if next_observation is None:
+                raise RuntimeError("Nonterminal environment step returned no state")
+            state = next_state
+            legal_actions = next_legal_actions
 
-                total_reward = 0.0
-                correct_count = 0
-                legal_count = 0
-                illegal_count = 0
+        window_reward += episode_reward
 
-            if episode % VALIDATE_EVERY == 0:
-                val_avg_reward, val_correct, val_legal, val_illegal = run_validation(
-                    agent=agent,
-                    val_env=val_env,
-                    device=device,
-                )
+        if episode % 100 == 0 or episode == config.episodes:
+            episodes_in_window = 100 if episode % 100 == 0 else episode % 100
+            mean_loss = (
+                sum(window_losses) / len(window_losses) if window_losses else 0.0
+            )
+            row = {
+                "timestamp": datetime.now().isoformat(timespec="seconds"),
+                "episode": episode,
+                "environment_steps": global_step,
+                "avg_puzzle_reward": window_reward / episodes_in_window,
+                "puzzle_solve_rate": window_solved / episodes_in_window,
+                "first_move_accuracy": window_first_correct / episodes_in_window,
+                "decision_accuracy": window_correct_decisions / window_decisions,
+                "epsilon": agent.epsilon,
+                "loss": mean_loss,
+            }
+            append_csv(training_log_path, training_fields, row)
+            print(
+                f"Episode {episode}/{config.episodes} | "
+                f"solve={row['puzzle_solve_rate']:.3f} | "
+                f"first={row['first_move_accuracy']:.3f} | "
+                f"reward={row['avg_puzzle_reward']:.3f} | "
+                f"epsilon={agent.epsilon:.3f} | loss={mean_loss:.4f}"
+            )
 
-                is_best = val_correct > best_val_correct
+            window_reward = 0.0
+            window_solved = 0
+            window_first_correct = 0
+            window_decisions = 0
+            window_correct_decisions = 0
+            window_losses = []
 
-                if is_best:
-                    best_val_correct = val_correct
-                    torch.save(agent.policy_net.state_dict(), BEST_MODEL_PATH)
+        if episode % config.validate_every == 0 or episode == config.episodes:
+            metrics = run_validation(
+                agent,
+                val_env,
+                puzzle_count=config.validation_puzzles,
+            )
+            is_best = metrics["puzzle_solve_rate"] > best_solve_rate
+            if is_best:
+                best_solve_rate = float(metrics["puzzle_solve_rate"])
+                save_checkpoint(best_path, agent, config, episode, metrics)
 
-                append_validation_log({
-                    "timestamp": datetime.now().isoformat(timespec="seconds"),
-                    "episode": episode,
-                    "avg_reward": round(val_avg_reward, 4),
-                    "correct_rate": round(val_correct, 4),
-                    "legal_rate": round(val_legal, 4),
-                    "illegal_rate": round(val_illegal, 4),
-                    "epsilon": round(agent.epsilon, 4),
-                    "best_so_far": is_best,
-                })
+            validation_row = {
+                "timestamp": datetime.now().isoformat(timespec="seconds"),
+                "episode": episode,
+                **metrics,
+                "epsilon": agent.epsilon,
+                "best_so_far": is_best,
+            }
+            append_csv(validation_log_path, validation_fields, validation_row)
+            print(
+                f"Validation | solve={metrics['puzzle_solve_rate']:.3f} | "
+                f"first={metrics['first_move_accuracy']:.3f} | "
+                f"decisions={metrics['decision_accuracy']:.3f}"
+            )
 
-                print(
-                    f"VALIDATION @ Episode {episode} | "
-                    f"Avg Reward: {val_avg_reward:.4f} | "
-                    f"Correct: {val_correct:.4f} | "
-                    f"Legal: {val_legal:.4f} | "
-                    f"Illegal: {val_illegal:.4f} | "
-                    f"Best: {best_val_correct:.4f}"
-                )
+    save_checkpoint(latest_path, agent, config, config.episodes, metrics)
+    print(f"Saved run artifacts to {run_dir}")
+    return run_dir
 
-    torch.save(agent.policy_net.state_dict(), LATEST_MODEL_PATH)
 
-    print(f"\nSaved latest model to {LATEST_MODEL_PATH}")
-    print(f"Saved best validation model to {BEST_MODEL_PATH}")
-    print(f"Saved training log to {TRAIN_LOG_PATH}")
-    print(f"Saved validation log to {VAL_LOG_PATH}")
+def parse_args() -> TrainingConfig:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--algorithm", choices=["dqn", "double_dqn"], default="dqn")
+    parser.add_argument("--train-puzzles", default=TrainingConfig.train_puzzles)
+    parser.add_argument("--val-puzzles", default=TrainingConfig.val_puzzles)
+    parser.add_argument("--episodes", type=int, default=TrainingConfig.episodes)
+    parser.add_argument("--batch-size", type=int, default=TrainingConfig.batch_size)
+    parser.add_argument("--validate-every", type=int, default=TrainingConfig.validate_every)
+    parser.add_argument(
+        "--validation-puzzles", type=int, default=TrainingConfig.validation_puzzles
+    )
+    parser.add_argument(
+        "--target-update-every", type=int, default=TrainingConfig.target_update_every
+    )
+    parser.add_argument("--learning-rate", type=float, default=TrainingConfig.learning_rate)
+    parser.add_argument("--gamma", type=float, default=TrainingConfig.gamma)
+    parser.add_argument("--epsilon-start", type=float, default=TrainingConfig.epsilon_start)
+    parser.add_argument("--epsilon-end", type=float, default=TrainingConfig.epsilon_end)
+    parser.add_argument("--epsilon-decay", type=float, default=TrainingConfig.epsilon_decay)
+    parser.add_argument("--replay-capacity", type=int, default=TrainingConfig.replay_capacity)
+    parser.add_argument("--seed", type=int, default=TrainingConfig.seed)
+    parser.add_argument("--reward-shaping", action="store_true")
+    parser.add_argument("--run-name")
+    return TrainingConfig(**vars(parser.parse_args()))
 
 
 if __name__ == "__main__":
-    train()
+    train(parse_args())

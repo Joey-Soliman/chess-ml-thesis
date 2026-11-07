@@ -1,0 +1,10 @@
+approach,seed,source_training_domain,transfer_evaluation_domain,positions,masked_top1_accuracy,masked_top3_accuracy,raw_legal_move_rate
+supervised_cnn,42,human_games,puzzles,2500,0.1276,0.2876,0.8752
+supervised_cnn,7,human_games,puzzles,2500,0.1272,0.2788,0.8764
+supervised_cnn,123,human_games,puzzles,2500,0.1304,0.2904,0.8676
+dqn,42,tactical_puzzles,human_games,38395,0.07336892824586534,0.18090897252246385,0.0006511264487563485
+dqn,7,tactical_puzzles,human_games,38395,0.07454095585362677,0.18103919781221514,0.0009115770282588879
+dqn,123,tactical_puzzles,human_games,38395,0.07120718843599427,0.18158614402917048,0.0011980726657116812
+double_dqn,42,tactical_puzzles,human_games,38395,0.07144159395754655,0.17697616877197553,0.0011459825498111734
+double_dqn,7,tactical_puzzles,human_games,38395,0.07154577418934757,0.17971089985675218,0.0011199374918609193
+double_dqn,123,tactical_puzzles,human_games,38395,0.07399400963667144,0.17890350306029432,0.0008594869123583799

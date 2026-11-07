@@ -1,0 +1,55 @@
+{
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "torch_version": "2.11.0+cu126",
+  "cuda_version": "12.6",
+  "architecture": "ChessCNN shared by supervised CNN, DQN, and Double DQN",
+  "trainable_parameters": 6434928,
+  "parameter_storage_bytes_float32": 25739712,
+  "parameter_storage_mib_float32": 24.54730224609375,
+  "checkpoint_sizes": {
+    "supervised_cnn": {
+      "bytes_by_seed": [
+        77228561,
+        77228561,
+        77228561
+      ],
+      "mean_mib": 73.65089511871338
+    },
+    "dqn": {
+      "bytes_by_seed": [
+        102970401,
+        102970401,
+        102970401
+      ],
+      "mean_mib": 98.20022678375244
+    },
+    "double_dqn": {
+      "bytes_by_seed": [
+        102970401,
+        102970401,
+        102970401
+      ],
+      "mean_mib": 98.20022678375244
+    }
+  },
+  "forward_pass_only": {
+    "1": {
+      "batch_size": 1,
+      "iterations": 100,
+      "mean_batch_ms": 0.30637201853096485,
+      "median_batch_ms": 0.2953002694994211,
+      "mean_ms_per_position": 0.30637201853096485,
+      "positions_per_second": 3264.00565167452
+    },
+    "64": {
+      "batch_size": 64,
+      "iterations": 100,
+      "mean_batch_ms": 0.4436130030080676,
+      "median_batch_ms": 0.4276998806744814,
+      "mean_ms_per_position": 0.006931453172001056,
+      "positions_per_second": 144269.891923876
+    }
+  },
+  "scope_note": "Forward pass excludes FEN parsing, tensor construction, legal-move generation, and action masking. Results are hardware-specific."
+}
